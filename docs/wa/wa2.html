@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OBX Weather & Surf</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #000;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    video {
+      width: 100vw;
+      height: 100vh;
+      object-fit: contain;
+      display: block;
+    }
+    #hint {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      padding: 10px 20px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <video id="player" src="https://sl45082.github.io/basic/wa/pw/output.mp4" autoplay muted loop playsinline></video>
+  <div id="hint">Click - fullscreen</div>
+
+  <script>
+    const video = document.getElementById('player');
+    const hint = document.getElementById('hint');
+
+     // Append a unique timestamp to bypass browser cache
+    const baseUrl = 'https://sl45082.github.io/basic/wa/pw/output.mp4';
+    video.src = `${baseUrl}?v=${Date.now()}`;
+
+    // Force a complete page reload when the video finishes
+    video.addEventListener('ended', () => {
+      window.location.reload();
+    });
+
+
+    // Attempt unmuted playback right away (succeeds if user has high MEI trust on your domain)
+    video.muted = false;
+    video.play().then(() => {
+      hint.textContent = 'Click - fullscreen';
+    }).catch(() => {
+      // Fallback to muted autoplay if browser blocks unmuted autoplay
+      video.muted = true;
+      video.play();
+    });
+
+    // First click anywhere on the page unmutes, hides the hint, and enters fullscreen
+    document.addEventListener('click', () => {
+      video.muted = false;
+      video.play();
+      hint.style.opacity = '0';
+
+      if (!document.fullscreenElement) {
+        if (video.requestFullscreen) {
+          video.requestFullscreen().catch(() => {});
+        } else if (video.webkitRequestFullscreen) {
+          video.webkitRequestFullscreen();
+        }
+      }
+    }, { once: true });
+  </script>
+
+</body>
+</html>
+
